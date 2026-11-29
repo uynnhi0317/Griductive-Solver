@@ -167,7 +167,7 @@ def test_build_kb_is_deterministic(board: Board) -> None:
     assert first.num_vars == second.num_vars == 11
 
 
-_PUZZLES = Path(__file__).resolve().parent.parent / "puzzles" / "3x3"
+_PUZZLES = Path(__file__).resolve().parents[2] / "puzzles" / "3x3"
 
 
 @pytest.mark.parametrize("name", ["3x3_03"])
