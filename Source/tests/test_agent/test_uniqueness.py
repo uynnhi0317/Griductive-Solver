@@ -123,7 +123,7 @@ def test_known_contradicting_clue_is_no_solution():
     assert r.status is UniquenessStatus.NO_SOLUTION
 
 
-PUZZLE_DIR = Path(__file__).resolve().parents[1] / "puzzles"
+PUZZLE_DIR = Path(__file__).resolve().parents[2] / "puzzles"
 PUZZLE_FILES = sorted(PUZZLE_DIR.rglob("*.json"))
 
 

@@ -8,7 +8,7 @@ import pytest
 
 from gui.avatar import FEMALE_NAMES, MALE_NAMES, OUTFITS, avatar_svg, guess_gender
 
-SOURCE_DIR = Path(__file__).resolve().parent.parent
+SOURCE_DIR = Path(__file__).resolve().parents[2]
 
 
 def _all_characters() -> set[tuple[str, str]]:

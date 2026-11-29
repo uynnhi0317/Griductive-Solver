@@ -27,7 +27,7 @@ from solver.stats import SolverStats
 
 A1, B1, A2, B2 = (Cell.parse(label) for label in ("A1", "B1", "A2", "B2"))
 
-PUZZLE_DIR = Path(__file__).resolve().parents[1] / "puzzles"
+PUZZLE_DIR = Path(__file__).resolve().parents[2] / "puzzles"
 PUZZLE_FILES = sorted(PUZZLE_DIR.rglob("*.json"))
 
 # Puzzle 2x2 (fixture puzzle / mini_data) và rig_initial_state nằm trong conftest.py

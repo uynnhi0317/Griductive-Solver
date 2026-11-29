@@ -321,7 +321,7 @@ def test_stats_merge_and_as_dict():
 
 def test_solver_modules_do_not_import_game():
     """Solver phải độc lập với game/"""
-    root = Path(__file__).resolve().parent.parent / "solver"
+    root = Path(__file__).resolve().parents[2] / "solver"
     for name in ("dpll.py", "stats.py"):
         tree = ast.parse((root / name).read_text(encoding="utf-8"))
         imported = []

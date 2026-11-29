@@ -39,7 +39,7 @@ from solver.stats import SolverStats
 
 A1, B1, A2, B2 = (Cell.parse(label) for label in ("A1", "B1", "A2", "B2"))
 
-SOURCE_DIR = Path(__file__).resolve().parents[1]
+SOURCE_DIR = Path(__file__).resolve().parents[2]
 PUZZLE_DIR = SOURCE_DIR / "puzzles"
 PUZZLE_FILES = sorted(PUZZLE_DIR.rglob("*.json"))
 
