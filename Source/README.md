@@ -5,7 +5,7 @@
 Bản cài đặt lại trò chơi **Griductive** (Grid Deduction Logic Puzzle) sử dụng thuật toán **DPLL (SAT Solver)** và giao diện đồ họa **Pygame**.
 
 **Video demo:** <Link>
-<!-- [[24_21] Demo Project 2 - Griductive Solver | Môn Cơ sở Trí tuệ nhân tạo | Nhóm 16](https://www.youtube.com/watch?v=) -->
+[[24_21] Demo Project 2 - Griductive Solver | Môn Cơ sở Trí tuệ nhân tạo | Nhóm 16](https://drive.google.com/file/d/1-H73Ycb1Cs0LixKYQV7dwSXLNqH7Nz_v/view?usp=drive_link)
 
 ## Mục lục
 - [1. Giới thiệu](#1-giới-thiệu) 
@@ -69,18 +69,20 @@ pip install -r requirements.txt
 ```bash
 python main.py 
 ```
-**Test - Kiểm tra logic game và thuật giải**
-```bash
-python -m pytest tests/ -v
-```
+
 **Benchmark - Đo số liệu các thuật giải và vẽ biểu đồ**
 ```bash
 # Đo số liệu 
 python -m experiments.run_benchmark
-python -m experiments.run_benchmark --sizes 3 4 --model-reuse both --repeat 3 --save-traces
+python -m experiments.run_benchmark --model-reuse both --repeat 5
 
 # Vẽ biểu đồ
 python -m experiments.plot_results
+```
+
+**Test - Kiểm tra logic game và thuật giải**
+```bash
+python -m pytest tests/ -v
 ```
 
 ## 4. Cấu trúc thư mục
