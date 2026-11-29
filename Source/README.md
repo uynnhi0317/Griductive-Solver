@@ -87,22 +87,56 @@ python -m pytest tests/ -v
 
 ## 4. Cấu trúc thư mục
 ```
-Griductive-Solver
-│   .gitignore
-│   PLAN.md
-└───Source                          # Mã nguồn dự án
-    │   main.py
-    │   README.md
-    │   requirements.txt
-    ├───engine                      # Game Engine: giữ đáp án ẩn, phán xử verdict
-    ├───agent                       # Logic Agent: suy diễn tất suy, hint, trace
-    ├───experiments                 # Scripts đo đạc các thuật giải và trực quan hóa dữ liệu
-    ├───game                        # Mô hình dữ liệu
-    ├───gui                         # Đồ họa, hoạt ảnh
-    ├───logic                       # Biểu diễn logic mệnh đề
-    ├───puzzles                     # Bộ câu đố
-    ├───solver                      # Thuật toán giải màn chơi
-    └───tests                       # Scripts kiểm tra các tính năng của dự án
+Source/                                      # Mã nguồn dự án
+├── main.py                                  # Điểm vào chương trình: khởi chạy GUI (App().run())
+├── README.md                                # Hướng dẫn cài đặt, chạy và mô tả dự án
+├── requirements.txt                         # Thư viện cần cài (pygame, numpy, pandas, matplotlib, psutil, tabulate, pytest)
+│
+├── engine/                                  # Game Engine: giữ đáp án ẩn, phán xử verdict
+│   └── game_engine.py                       # Thành phần duy nhất giữ PuzzleFull; phán xử entailment trên PublicState, lật thẻ, restart
+│
+├── agent/                                   # Logic Agent: suy diễn tất suy, hint, trace
+│   ├── entailment.py                        # Phân loại tất suy cho từng nhân vật chưa giải (CRIMINAL / INNOCENT / UNKNOWN)
+│   ├── logic_agent.py                       # Vòng suy diễn không đoán trên public state, tìm hint, tái sử dụng model
+│   ├── trace.py                             # Deduction trace: ghi lại từng bước suy diễn và số liệu solver
+│   └── uniqueness.py                        # Kiểm tra tính duy nhất nghiệm của bộ clue đầy đủ
+│
+├── experiments/                             # Scripts đo đạc các thuật giải và trực quan hóa dữ liệu
+│   ├── metrics.py                           # Thu thập số liệu một lần chạy: KB, SAT calls, solver, uniqueness
+│   ├── run_benchmark.py                     # Chạy agent + uniqueness check trên mọi puzzle, xuất CSV và trace
+│   ├── plot_results.py                      # Đọc CSV, tổng hợp theo kích thước, xuất bảng báo cáo và vẽ biểu đồ
+│   └── results/                             # Nơi ghi kết quả benchmark (CSV, biểu đồ, trace)
+│
+├── game/                                    # Mô hình dữ liệu
+│   ├── board.py                             # Board: lưới N x N chứa các nhân vật
+│   ├── cell.py                              # Cell: một ô trên lưới (cột chữ, hàng số, vd. A1)
+│   ├── character.py                         # Status (CRIMINAL / INNOCENT) và Character (tên, nghề)
+│   ├── clue.py                              # Các loại clue có cấu trúc, đăng ký loại clue và tạo clue từ dict
+│   ├── region.py                            # Region: hàng, cột, ô kề, danh sách chỉ định / theo nghề
+│   ├── semantics.py                         # Semantic Evaluator: đánh giá trực tiếp clue trên một phép gán
+│   ├── phrasing.py                          # Sinh câu tiếng Anh tự nhiên cho clue (hiển thị trên GUI, trace)
+│   ├── public_state.py                      # PublicState và RevealedCard: những gì người chơi / agent được thấy
+│   └── puzzle_loader.py                     # Đọc puzzle JSON, tách thành PuzzleFull và PublicState ban đầu
+│
+├── gui/                                     # Đồ họa, hoạt ảnh
+│
+├── logic/                                   # Biểu diễn logic mệnh đề
+│   ├── cnf.py                               # Kiểu dữ liệu CNF dùng chung (literal theo kiểu DIMACS)
+│   ├── variable_map.py                      # Ánh xạ hai chiều giữa nhân vật và biến (biến chính, biến phụ)
+│   ├── cardinality.py                       # Mã hóa ràng buộc đếm (at most / at least / exactly) sang CNF
+│   ├── clue_encoder.py                      # Chuyển từng loại clue sang CNF
+│   ├── kb_builder.py                        # Dựng KB_t = CNF(clue đã lộ) ∧ unit clause của verdict đã chứng minh
+│   └── encoding_stats.py                    # Thống kê kích thước mã hóa: số biến chính, biến phụ, mệnh đề
+│
+├── puzzles/                                 # Bộ câu đố 3x3, 4x4, 5x5 (JSON)
+│
+├── solver/                                  # Thuật toán giải màn chơi
+│   ├── dpll.py                              # SAT solver DPLL: unit propagation, pure literal, backtrack, assumptions
+│   └── stats.py                             # SolverStats: decisions, propagations, pure literals, backtracks, runtime
+│
+├── tools/                                   # Tiện ích xuất avatar PNG cho nhân vật trong các puzzle
+│
+└── tests/                                   # Kiểm tra các tính năng của dự án
 ```
 
 ## 5. Thành viên
