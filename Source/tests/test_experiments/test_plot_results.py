@@ -15,8 +15,6 @@ import pandas as pd
 import pytest
 
 from experiments.plot_results import (
-    DEFAULT_STEPS_FILE,
-    DEFAULT_SUMMARY_FILE,
     OUTCOME_AGENT_TIMEOUT,
     OUTCOME_AMBIGUOUS,
     OUTCOME_ERROR,
@@ -132,16 +130,40 @@ def sample_summary_df() -> pd.DataFrame:
     return df
 
 
+@pytest.fixture
+def sample_summary_csv(sample_summary_df: pd.DataFrame, tmp_path: Path) -> Path:
+    """
+    Ghi sample_summary_df ra file CSV tạm có cùng định dạng benchmark_summary.csv.
+    Bỏ cột size_label vì load_summary_data tự sinh lại từ cột size.
+    """
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(exist_ok=True)
+    path = data_dir / "benchmark_summary.csv"
+    sample_summary_df.drop(columns=["size_label"]).to_csv(path, index=False)
+    return path
+
+
+@pytest.fixture
+def sample_steps_csv(tmp_path: Path) -> Path:
+    """File CSV tạm có cùng định dạng benchmark_steps.csv"""
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(exist_ok=True)
+    path = data_dir / "benchmark_steps.csv"
+    pd.DataFrame([
+        {"puzzle_id": "3x3_01", "size": 3, "model_reuse": "on", "run": 1, "step": 1, "num_active_clues": 1, "sat_queries": 9},
+        {"puzzle_id": "3x3_01", "size": 3, "model_reuse": "on", "run": 1, "step": 2, "num_active_clues": 2, "sat_queries": 8},
+        {"puzzle_id": "4x4_01", "size": 4, "model_reuse": "on", "run": 1, "step": 1, "num_active_clues": 2, "sat_queries": 15},
+    ]).to_csv(path, index=False)
+    return path
+
+
 # ==============================================================================
 # TESTS CHO ĐỌC VÀ TIỀN XỬ LÝ DỮ LIỆU
 # ==============================================================================
 
-def test_load_summary_data_real_file() -> None:
-    """Nạp file benchmark_summary.csv thực tế trong experiments/results"""
-    if not DEFAULT_SUMMARY_FILE.is_file():
-        pytest.skip("benchmark_summary.csv chưa được tạo")
-
-    df = load_summary_data(DEFAULT_SUMMARY_FILE)
+def test_load_summary_data_from_csv(sample_summary_csv: Path) -> None:
+    """Nạp file CSV mẫu cùng định dạng benchmark_summary.csv"""
+    df = load_summary_data(sample_summary_csv)
     assert not df.empty
     assert "size_label" in df.columns
     assert set(df["size_label"].unique()) == {"3x3", "4x4", "5x5"}
@@ -156,14 +178,13 @@ def test_load_summary_data_not_found(tmp_path: Path) -> None:
         load_summary_data(tmp_path / "nonexistent.csv")
 
 
-def test_load_steps_data_real_or_none(tmp_path: Path) -> None:
+def test_load_steps_data_from_csv_or_none(tmp_path: Path, sample_steps_csv: Path) -> None:
     res = load_steps_data(tmp_path / "nonexistent.csv")
     assert res is None
 
-    if DEFAULT_STEPS_FILE.is_file():
-        steps_df = load_steps_data(DEFAULT_STEPS_FILE)
-        assert steps_df is not None
-        assert "step" in steps_df.columns
+    steps_df = load_steps_data(sample_steps_csv)
+    assert steps_df is not None
+    assert "step" in steps_df.columns
 
 
 # ==============================================================================
@@ -272,12 +293,9 @@ def test_outcomes_are_mutually_exclusive(sample_summary_df: pd.DataFrame) -> Non
     assert sum(res["outcome_counts"].values()) == res["total_runs"]
 
 
-def test_load_summary_data_missing_error_is_not_exec_error() -> None:
+def test_load_summary_data_missing_error_is_not_exec_error(sample_summary_csv: Path) -> None:
     """Ô error trống phải là NaN/chuỗi rỗng, không được biến thành 'nan' và bị đếm là lỗi"""
-    if not DEFAULT_SUMMARY_FILE.is_file():
-        pytest.skip("benchmark_summary.csv chưa được tạo")
-
-    df = load_summary_data(DEFAULT_SUMMARY_FILE)
+    df = load_summary_data(sample_summary_csv)
     solved_rows = df[df["status"] == "SOLVED"]
     assert not (solved_rows["error"] == "nan").any()
     res = analyze_failures_and_timeouts(df)
@@ -399,13 +417,12 @@ def test_cli_main_help() -> None:
     assert excinfo.value.code == 0
 
 
-def test_generate_all_returns_files_and_no_failures(tmp_path: Path) -> None:
-    if not DEFAULT_SUMMARY_FILE.is_file():
-        pytest.skip("benchmark_summary.csv chưa có")
-
+def test_generate_all_returns_files_and_no_failures(
+    tmp_path: Path, sample_summary_csv: Path, sample_steps_csv: Path
+) -> None:
     files, failures = generate_all_plots_and_tables(
-        summary_path=DEFAULT_SUMMARY_FILE,
-        steps_path=DEFAULT_STEPS_FILE,
+        summary_path=sample_summary_csv,
+        steps_path=sample_steps_csv,
         out_dir=tmp_path,
         dpi=50,
         quiet=True,
@@ -416,17 +433,19 @@ def test_generate_all_returns_files_and_no_failures(tmp_path: Path) -> None:
     assert (tmp_path / "overview_dashboard.png") in files
 
 
-def test_cli_main_plot_failure_returns_nonzero(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    if not DEFAULT_SUMMARY_FILE.is_file():
-        pytest.skip("benchmark_summary.csv chưa có")
-
+def test_cli_main_plot_failure_returns_nonzero(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    sample_summary_csv: Path,
+    sample_steps_csv: Path,
+) -> None:
     def boom(*args: Any, **kwargs: Any) -> bool:
         raise RuntimeError("boom")
 
     monkeypatch.setattr("experiments.plot_results.plot_runtime_comparison", boom)
     exit_code = main([
-        "--summary-csv", str(DEFAULT_SUMMARY_FILE),
-        "--steps-csv", str(DEFAULT_STEPS_FILE),
+        "--summary-csv", str(sample_summary_csv),
+        "--steps-csv", str(sample_steps_csv),
         "--out-dir", str(tmp_path),
         "--dpi", "50",
         "--quiet",
@@ -434,13 +453,10 @@ def test_cli_main_plot_failure_returns_nonzero(tmp_path: Path, monkeypatch: pyte
     assert exit_code == 3
 
 
-def test_cli_main_execution(tmp_path: Path) -> None:
-    if not DEFAULT_SUMMARY_FILE.is_file():
-        pytest.skip("benchmark_summary.csv chưa có")
-
+def test_cli_main_execution(tmp_path: Path, sample_summary_csv: Path, sample_steps_csv: Path) -> None:
     exit_code = main([
-        "--summary-csv", str(DEFAULT_SUMMARY_FILE),
-        "--steps-csv", str(DEFAULT_STEPS_FILE),
+        "--summary-csv", str(sample_summary_csv),
+        "--steps-csv", str(sample_steps_csv),
         "--out-dir", str(tmp_path),
         "--dpi", "50",
         "--quiet",
